@@ -1,0 +1,11 @@
+name = "machokoto-notifications"
+main = "worker.js"
+compatibility_date = "2026-12-31"
+
+[[durable_objects.bindings]]
+name = "ALERTS"
+class_name = "AlertState"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["AlertState"]
