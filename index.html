@@ -19,7 +19,7 @@ document.getElementById("chat-form").addEventListener("submit",async event=>{
  if(!navigator.onLine){chatStatus.textContent="You are offline. Reconnect to send your question.";return;}
  const generation=chatGeneration;chatBusy=true;chatSend.disabled=true;chatInput.value="";addChat("user",message);chatStatus.textContent="Thinking…";
  try{
-  const response=await fetch("https://machokoto-ai.rab120290.workers.dev/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message,history:chatHistory.slice(-6)})});
+  const response=await fetch("https://machokoto-ai.rab120290.workers.dev/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message})});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(response.status===429?"Too many requests. Please wait a minute.":"Machokoto AI is temporarily unavailable. Please try again.");
   if(typeof data.reply!=="string"||!data.reply)throw new Error("No reply received. Please try again.");
