@@ -37,7 +37,7 @@ export class AlertState{
   if(!fid||!settings[data.type])return json({ok:true});
   const now=Date.now();
   let state=await s.get("limits")||{start:now,count:0,seen:{}};
-  if(now-state.start>60000){state={start:now,count:0,seen:{}};}
+  if(now-state.start>60000){state.start=now;state.count=0;for(const [key,time] of Object.entries(state.seen)){if(now-time>86400000)delete state.seen[key];}}
   if(state.count>=60)return json({ok:true});
   const k=data.hash+":"+data.type;
   const gap=data.type==="visit"?86400000:60000;
