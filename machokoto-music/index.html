@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909"><meta name="description" content="MACHOKOTO MUSIC — music for every journey.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>MACHOKOTO MUSIC</title>
+<style>
+:root{color-scheme:dark;--gold:#e7b94e;--bg:#090909;--panel:#171717;--muted:#bdb5a5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font:16px system-ui,sans-serif}
+header{position:sticky;top:0;background:#090909ed;border-bottom:1px solid #382e18;padding:16px 5%;z-index:3}
+.brand{color:var(--gold);font-weight:900;letter-spacing:1.5px}main{max-width:1050px;margin:auto;padding:24px 5% 110px}
+h1{color:var(--gold);font-size:clamp(2rem,7vw,4rem);margin:12px 0}p,.muted{color:var(--muted)}
+.hero{padding:28px 0 18px}.panel{background:var(--panel);border:1px solid #3b321f;border-radius:16px;padding:18px;margin:16px 0}
+.actions{display:flex;gap:10px;flex-wrap:wrap}.btn{border:1px solid var(--gold);background:var(--gold);color:#111;padding:11px 16px;border-radius:9px;font-weight:750;cursor:pointer}.btn.alt{background:transparent;color:var(--gold)}
+input[type=search]{width:100%;padding:13px;border-radius:9px;border:1px solid #554629;background:#101010;color:white;margin:8px 0 14px}
+.track{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #30291c}.track:last-child{border:0}.art{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,#4b3711,#171717);display:grid;place-items:center;color:var(--gold);font-size:22px}.track-info{flex:1;min-width:0}.track-title{font-weight:700}.track small{color:var(--muted)}button:disabled{opacity:.45;cursor:not-allowed}
+.player{position:fixed;bottom:0;left:0;right:0;background:#111;border-top:1px solid #554629;padding:12px 5%;z-index:4}.player-inner{max-width:1050px;margin:auto;display:flex;gap:12px;align-items:center}.now{flex:1;min-width:0}.now strong,.now small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.now small{color:var(--muted)}audio{width:min(42vw,420px);height:36px}
+@media(max-width:650px){.player-inner{flex-wrap:wrap}.now{width:calc(100% - 65px)}audio{width:100%}.track{gap:9px}}
+</style></head>
+<body>
+<header><div class="brand">♛ MACHOKOTO MUSIC</div></header>
+<main>
+<section class="hero"><div class="muted">THE MACHOKOTO ERA PRESENTS</div><h1>Music for every journey.</h1><p>Your music space. Play audio from your device and build your own library.</p><div class="actions"><label class="btn" for="files">＋ Add music</label><input id="files" type="file" accept="audio/*" multiple hidden><button class="btn alt" id="clear">Clear library</button></div></section>
+<section class="panel"><h2>Your library</h2><input id="search" type="search" placeholder="Search your songs…" aria-label="Search songs"><div id="list"><p class="muted">Add audio files from your device to begin. Your selected files stay in this browser session.</p></div></section>
+<section class="panel"><h2>Coming next</h2><p>Online catalogue, artist pages, accounts, playlists synced across devices, licensed downloads and an admin upload portal will be added in later stages.</p></section>
+</main>
+<div class="player"><div class="player-inner"><div class="now"><strong id="now-title">Nothing playing</strong><small id="now-sub">Choose a song from your library</small></div><audio id="audio" controls preload="metadata"></audio></div></div>
+<script>
+const picker=document.getElementById('files'),list=document.getElementById('list'),search=document.getElementById('search'),audio=document.getElementById('audio');
+const nowTitle=document.getElementById('now-title');let tracks=[],activeUrl='';
+function render(){const q=search.value.trim().toLowerCase();const shown=tracks.filter(t=>t.name.toLowerCase().includes(q));list.replaceChildren();if(!shown.length){const p=document.createElement('p');p.className='muted';p.textContent=tracks.length?'No matching songs.':'Add audio files from your device to begin.';list.append(p);return;}shown.forEach(t=>{const row=document.createElement('div');row.className='track';const art=document.createElement('div');art.className='art';art.textContent='♫';const info=document.createElement('div');info.className='track-info';const title=document.createElement('div');title.className='track-title';title.textContent=t.name;const sub=document.createElement('small');sub.textContent=(t.file.size/1024/1024).toFixed(1)+' MB · Local audio';info.append(title,sub);const play=document.createElement('button');play.className='btn alt';play.textContent='Play';play.addEventListener('click',()=>playTrack(t));row.append(art,info,play);list.append(row);});}
+function playTrack(t){if(activeUrl)URL.revokeObjectURL(activeUrl);activeUrl=URL.createObjectURL(t.file);audio.src=activeUrl;audio.play().catch(()=>{});nowTitle.textContent=t.name;document.getElementById('now-sub').textContent='Playing from this device';}
+picker.addEventListener('change',()=>{tracks.push(...Array.from(picker.files).map(file=>({file,name:file.name})));picker.value='';render();});
+search.addEventListener('input',render);document.getElementById('clear').addEventListener('click',()=>{tracks=[];if(activeUrl)URL.revokeObjectURL(activeUrl);activeUrl='';audio.removeAttribute('src');audio.load();nowTitle.textContent='Nothing playing';document.getElementById('now-sub').textContent='Choose a song from your library';render();});
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
